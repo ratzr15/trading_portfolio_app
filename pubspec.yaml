@@ -39,9 +39,6 @@ dependencies:
   design_system:
     path: packages/design/design_system
 
-dependency_overrides:
-  dio: 5.2.0+1
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
