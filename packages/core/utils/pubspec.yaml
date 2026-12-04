@@ -2,9 +2,10 @@ name: utils
 description: Provide basic utils classes, like number utils, UI utils, string utils, array utils, etc ...
 version: 0.0.1
 publish_to: none
+resolution: workspace
 
 environment:
-  sdk: ">=3.2.0 <4.0.0"
+  sdk: ^3.6.0
   flutter: ">=3.24.1"
 
 dependencies:

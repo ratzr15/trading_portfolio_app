@@ -41,3 +41,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Melos (legacy Melos 6 bootstrap writes these; not needed with pub workspaces)
+pubspec_overrides.yaml

@@ -15,3 +15,11 @@ analyzer:
     avoid_catching_errors: error
     avoid_empty_else: error
     always_use_package_imports: false
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**

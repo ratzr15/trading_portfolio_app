@@ -55,9 +55,21 @@ price from a simulation.
         |--design_system
 ```
 
+### Monorepo (Melos)
+
+This repo is a [Melos](https://melos.invertase.dev) monorepo on Dart pub workspaces.
+**Melos config lives in the root `pubspec.yaml` under the `melos:` key. There is no `melos.yaml` (Melos 7+ ignores it).**
+
+```bash
+dart pub global activate melos   # once
+melos bootstrap                  # install deps for app + all packages
+melos run test                   # test every package
+melos run analyze                # analyze every package
+```
+
 ### Environment
 
 ```
-  flutter: '3.24.5'
-  dart: '3.5.4'
+  dart: '>=3.6.0'   # required by pub workspaces
+  melos: '^8.9.0'
 ```

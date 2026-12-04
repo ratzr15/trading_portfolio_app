@@ -4,32 +4,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build and Run Commands
 
+This repo is a **Melos monorepo on Dart pub workspaces**. The root `pubspec.yaml` lists the
+packages under `workspace:` and holds the Melos config under `melos:`. There is a single
+`pubspec.lock` at the root, so every package resolves to the same dependency versions.
+
 ```bash
-# Install dependencies (run from project root)
-flutter pub get
+# One-time: install the Melos CLI
+dart pub global activate melos
+
+# Install dependencies for the app + all packages (run from project root)
+melos bootstrap            # alias: melos bs
 
 # Run the app
 flutter run
 
-# Run all tests
-flutter test
+# Run all tests in every package (app + packages/*)
+melos run test
+
+# Run tests with coverage in every package
+melos run test:coverage
+
+# Analyze / format-check every package
+melos run analyze
+melos run format
+
+# Update golden files (design_system only)
+melos run golden:update
+
+# Run a command in a single package
+melos exec --scope=api_client -- flutter test
 
 # Run a single test file
 flutter test test/src/presentation/portfolio_screen_widget_test.dart
-
-# Run tests with coverage
-flutter test --coverage
-
-# Run golden tests (update goldens with --update-goldens flag)
-flutter test --update-goldens
-
-# Analyze code
-flutter analyze
-
-# Run tests for a specific package
-cd packages/core/api_client && flutter test
-cd packages/design/design_system && flutter test
 ```
+
+Melos scripts and shared dependency versions (`command.bootstrap`) live in the root `pubspec.yaml`.
+Each package's `pubspec.yaml` must keep `resolution: workspace`.
 
 ## Architecture
 
@@ -75,5 +85,5 @@ Use `prefer_single_quotes: true` for string literals.
 
 ## Environment
 
-- Flutter: 3.24.5
-- Dart: 3.5.4
+- Dart: >= 3.6 (required by pub workspaces), tested on Flutter 3.47.1 / Dart 3.13.1
+- Melos: 8.x

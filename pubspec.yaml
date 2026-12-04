@@ -5,8 +5,23 @@ version: 1.0.0+1
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 environment:
-  sdk: ^3.5.4
+  sdk: ^3.6.0
 
+# Dart pub workspace: every package listed here shares ONE dependency
+# resolution and ONE pubspec.lock (at the repo root).
+workspace:
+  - packages/core/api_client
+  - packages/core/utils
+  - packages/design/design_system
+
+# TODO(deps): Deps listed here are for the ROOT APP ONLY. They are NOT inherited
+# by packages/*. A package that imports something must declare it in its own
+# pubspec.yaml.
+#   - Add to the app only:          flutter pub add <pkg>               (from root)
+#   - Add to one package only:      cd packages/... && flutter pub add <pkg>
+#   - Add to every package:         melos exec -- flutter pub add <pkg>
+# If a dep is used by more than one package, ALSO pin its version once in
+# melos -> command -> bootstrap -> dependencies (bottom of this file).
 dependencies:
   flutter:
     sdk: flutter
@@ -24,6 +39,9 @@ dependencies:
   design_system:
     path: packages/design/design_system
 
+dependency_overrides:
+  dio: 5.2.0+1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -32,6 +50,66 @@ dev_dependencies:
     sdk: flutter
   mocktail: ^0.2.0
   bloc_test: ^8.1.0
+  melos: ^8.9.0
 
 flutter:
   uses-material-design: true
+
+# ---------------------------------------------------------------------------
+# Melos configuration (Melos 7+ reads this from the root pubspec.yaml)
+# ---------------------------------------------------------------------------
+melos:
+  # Treat the root app as a package too, so `melos exec` / filters include it.
+  useRootAsPackage: true
+
+  command:
+    bootstrap:
+      # Shared constraints, enforced on every package that declares them.
+      # Change a version here once instead of in 4 pubspecs.
+      # NOTE: this only syncs the VERSION in packages that already list the
+      # dep. It does not add the dep to packages that don't declare it.
+      environment:
+        sdk: ^3.6.0
+      # TODO(deps): Shared dependency versions go here. Add any dep used by 2+
+      # packages, then run `melos bootstrap`.
+      dependencies:
+        dio: 5.2.0+1
+      # TODO(deps): Shared dev_dependency versions go here.
+      dev_dependencies:
+        lint: 2.0.20
+        mocktail: ^0.2.0
+
+  scripts:
+    analyze:
+      description: Run `flutter analyze` in every package.
+      exec: flutter analyze .
+
+    format:
+      description: Check formatting across the whole repo (CI friendly).
+      run: dart format --set-exit-if-changed .
+
+    test:
+      description: Run tests in every package that has a test/ folder.
+      exec: flutter test
+      packageFilters:
+        dirExists: test
+
+    test:coverage:
+      description: Run tests with coverage in every package that has tests.
+      exec: flutter test --coverage
+      packageFilters:
+        dirExists: test
+
+    golden:update:
+      description: Regenerate golden files for the design system only.
+      exec: flutter test --update-goldens
+      packageFilters:
+        scope: design_system
+
+    outdated:
+      description: Show outdated dependencies for the workspace.
+      run: flutter pub outdated
+
+    clean:
+      description: flutter clean in every package.
+      exec: flutter clean
